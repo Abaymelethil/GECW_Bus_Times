@@ -1,0 +1,102 @@
+COLLEGE BUS TIMES, V1.3 SETUP INSTRUCTIONS
+
+Files
+  bus-times-V1.3.html          Public site (timetable + add times / suggest a bus)
+  bus-times-V1.3-admin.html    Admin page (approve, add, remove, backup, restore)
+  bus-times-V1.3-setup.sql     Database setup, run once in Supabase
+
+
+1. CREATE THE SUPABASE PROJECT
+  - Sign in at supabase.com and create a new project (free tier is fine).
+  - Wait until the project finishes setting up.
+
+2. RUN THE DATABASE SETUP
+  - In the project, open SQL Editor, then New query.
+  - Paste the full contents of bus-times-V1.3-setup.sql and click Run.
+  - Run it only once. If you need to start over, delete the tables
+    (buses, times, submissions, admins) and the functions first.
+
+3. CREATE YOUR ADMIN ACCOUNT
+  - Open Authentication, then Sign In / Providers (or Settings),
+    and turn OFF "Allow new users to sign up".
+  - Open Authentication, then Users, then Add user. Enter your email
+    and a strong password. Tick "Auto confirm user" if it is offered.
+  - Back in the SQL Editor, run this with your email:
+
+      insert into public.admins (user_id)
+      select id from auth.users where email = 'you@example.com';
+
+    This is what makes your account an admin. Without it, login
+    will say "This account is not an admin."
+
+4. ADD YOUR PROJECT DETAILS TO BOTH HTML FILES
+  - In Supabase open Project Settings, then API.
+  - Copy the Project URL and the anon public key.
+  - Open each HTML file in a text editor. Near the top of the script,
+    replace:
+        YOUR_SUPABASE_URL       with the Project URL
+        YOUR_SUPABASE_ANON_KEY  with the anon key
+  - Do this in BOTH files.
+  - The anon key is meant to be public. Never put the service_role key
+    in either file.
+
+5. HOST THE SITES
+  - Public site: host bus-times-V1.3.html as your website. Free options:
+    Netlify (drag and drop the file), GitHub Pages, Cloudflare Pages.
+    Rename it to index.html if the host expects that.
+  - Admin page: use a different URL (for example a second Netlify site)
+    or just open bus-times-V1.3-admin.html from your laptop.
+    Do not link to it from the public site.
+  - Make the QR code from the public site's URL with any QR generator.
+
+6. FIRST USE
+  - Open the admin page and log in with your email and password.
+  - Add your first ~10 buses under "Add a bus", with their times.
+    These are published immediately.
+  - Open the public site and check the timetable and the Now line.
+  - From now on, visitors suggest buses and times from the Add tab.
+    You approve or reject them in the admin page.
+
+
+HOW IT WORKS
+  - The public site shows only approved buses and times.
+  - Every public submission arrives as pending until you approve it.
+    Approving a suggested bus also approves its times.
+  - Roads are fixed to "Kannur road" and "Manathavady road".
+  - The same bus name is allowed more than once as long as the route or
+    road is different (for example several KSRTC buses).
+  - The same bus cannot have the same time twice.
+  - Spam control: 20 submissions per hour per network, and the pending
+    queue is capped at 300 entries.
+  - Only your admin account can approve, edit or delete. The database
+    enforces this, not the page, so hiding the admin URL is an extra
+    layer and not the protection itself.
+
+
+BACKUP AND RESTORE (ADMIN PAGE, BOTTOM)
+  - Download backup saves a bus-times-backup-YYYY-MM-DD.json file.
+  - Restore: choose the file, check the counts shown, then tap
+    "Replace current data".
+  - Restore REPLACES everything in the database. Download a backup of
+    the current data first if you need it.
+  - Backups from V1.2 can be restored here. Every bus in the file must
+    have its road set to "Kannur road" or "Manathavady road",
+    otherwise the restore stops with a message naming the bus.
+
+
+TROUBLESHOOTING
+  "Set SUPABASE_URL and SUPABASE_ANON_KEY at the top of this file"
+      The placeholders are still in the file. Do step 4.
+  "Could not load the timetable"
+      Wrong URL or key, or the SQL from step 2 was not run.
+  Login says "Invalid login credentials"
+      Wrong email or password, or the user was not confirmed.
+  Login says "This account is not an admin."
+      The insert in step 3 was not run, or used a different email.
+  "Too many submissions from your network"
+      The hourly limit was hit. College wifi shares one address, so many
+      students on it count together. If this happens, raise the 20 in the
+      rate_limit function in the SQL file.
+  Nothing shows on the public site
+      Buses and times must be approved, and a bus needs at least one
+      approved time to appear in the timetable.

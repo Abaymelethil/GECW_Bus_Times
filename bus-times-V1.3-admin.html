@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>College bus times admin</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eceff1;--card:#fff;--ink:#15191c;--mut:#5d676e;--line:#d5dade;--acc:#1f7a5a;--accink:#fff;--bad:#b3322a;--board:#101215;--led:#ffb000;--ledmut:#a0720a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121416;--card:#1b1e21;--ink:#e9ecee;--mut:#97a1a8;--line:#2d3236;--acc:#4cc39a;--accink:#08130f;--bad:#f08a80;--board:#0a0b0c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121416;--card:#1b1e21;--ink:#e9ecee;--mut:#97a1a8;--line:#2d3236;--acc:#4cc39a;--accink:#08130f;--bad:#f08a80;--board:#0a0b0c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+header{background:var(--board);color:var(--led);padding:14px 16px}
+header .top{max-width:640px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header h1{margin:0;font:400 22px/1.2 "DotGothic16",monospace;letter-spacing:.04em}
+#themeBtn{margin:0;padding:5px 10px;font-size:13px;background:transparent;color:var(--led);border:1px solid color-mix(in srgb,var(--ledmut) 65%,transparent);flex:none}
+nav{max-width:640px;margin:10px auto 0;display:flex;gap:4px}
+nav a{color:var(--ledmut);text-decoration:none;padding:8px 14px;border-radius:8px 8px 0 0;font-weight:700}
+nav a.on{background:var(--bg);color:var(--ink)}
+main{max-width:640px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 14px;overflow:hidden}
+.card>.pad,form.card{padding:14px}
+.board{background:var(--board);color:var(--led);padding:10px 14px;font-family:"DotGothic16",monospace}
+.board b{font-weight:400;font-size:20px;display:block}
+.board span{color:var(--ledmut);font-size:14px}
+.pad h4{margin:10px 0 6px;font-size:14px;color:var(--mut);font-weight:700}
+.pad h4:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 9px;font-variant-numeric:tabular-nums}
+.chip i{color:var(--mut);font-style:normal;font-size:13px}
+.mut{color:var(--mut)}
+label{display:block;margin:0 0 12px;font-weight:700}
+input,select{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.row{display:flex;gap:8px}.row input{margin-top:4px}
+button{font:inherit;font-weight:700;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;margin-top:4px}
+button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+button.bad{color:var(--bad)}
+a.btn{display:inline-block;margin-top:10px;padding:9px 14px;border-radius:8px;background:var(--acc);color:var(--accink);text-decoration:none;font-weight:700}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.seg{display:flex;gap:6px;margin-bottom:14px}.seg button{flex:1;margin:0}.seg .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}.item div{min-width:0}.item .acts{display:flex;gap:6px;flex:none}.item button{margin:0}
+.flash{background:var(--card);border:1px solid var(--acc);border-radius:8px;padding:10px 14px;margin-bottom:14px}
+.slots{list-style:none;margin:0 0 14px;padding:0}
+.slot{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line);border-left:4px solid transparent}
+.slot:first-child{border-top:0}
+.slot .when{font:400 18px/1.2 "DotGothic16",monospace;background:var(--board);color:var(--led);padding:6px 8px;border-radius:6px;min-width:82px;text-align:center;flex:none}
+.slot .what{flex:1;min-width:0;display:flex;flex-direction:column}
+.slot .what span{font-size:14px}
+.slot a{color:var(--acc);font-weight:700;flex:none}
+.slot.past{opacity:.45}
+.slot.next{border-left-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+#nowline{display:flex;align-items:center;gap:8px;padding:6px 14px;color:var(--bad);font-size:13px;font-weight:700;background:color-mix(in srgb,var(--bad) 8%,var(--card))}
+#nowline::before{content:"";width:10px;height:2px;background:var(--bad);flex:none}
+#nowline::after{content:"";height:2px;background:var(--bad);flex:1}
+#nowline span{line-height:1.2}
+#nowline+.slot{border-top:0}
+summary{padding:12px 14px;cursor:pointer;font-weight:700}
+details .item a{color:var(--acc);font-weight:700}
+.tl input{margin-bottom:6px}
+.chips button.chip{margin:0;font-weight:400;padding:2px 9px;cursor:pointer}
+h2{font-size:17px;margin:22px 0 8px}
+.lbl{font-weight:700;display:block}
+.editbox{border-top:1px solid var(--line)}.editbox:first-child{border-top:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>College bus times, admin</h1>
+    <button type="button" id="themeBtn" aria-label="Switch theme"></button>
+  </div>
+</header>
+<main id="app"></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ---------- Backend (Supabase) ---------- */
+const SUPABASE_URL = 'https://pvdmcxpxntxzowgrplge.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_Atu8qHYrmT06pLSYK4NsMA_kp3XDHwf';
+const sb = (typeof supabase !== 'undefined' && SUPABASE_URL.startsWith('http')) ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+let db = { buses: [], times: [], reports: [] }, admin = false;
+const chk = r => { if (r.error) throw new Error(r.error.code === '23505' ? 'That already exists (same bus, or same time for that bus).' : r.error.message); return r; };
+async function load() {
+  const [b, t, rp] = await Promise.all([
+    sb.from('buses').select('*').order('name'),
+    sb.from('times').select('*'),
+    sb.from('reports').select('*').order('created_at')
+  ]);
+  chk(b); chk(t); chk(rp);
+  db.buses = b.data;
+  db.times = t.data.map(x => ({ id: x.id, busId: x.bus_id, time: x.time, status: x.status }));
+  db.reports = rp.data;
+}
+const api = {
+  async login(email, pw) {
+    chk(await sb.auth.signInWithPassword({ email, password: pw }));
+    const { data } = await sb.rpc('is_admin');
+    if (data !== true) { await sb.auth.signOut(); throw new Error('This account is not an admin.'); }
+    admin = true;
+  },
+  async logout() { await sb.auth.signOut(); admin = false; db = { buses: [], times: [], reports: [] }; editingId = null; },
+  async approve(kind, id) {
+    chk(await sb.from(kind).update({ status: 'approved' }).eq('id', id));
+    if (kind === 'buses') chk(await sb.from('times').update({ status: 'approved' }).eq('bus_id', id));
+  },
+  async remove(kind, id) { chk(await sb.from(kind).delete().eq('id', id)); },
+  async applyReport(id) {
+    const r = db.reports.find(x => x.id === id);
+    if (!r) return '';
+    if (r.kind === 'stopped') {
+      chk(await sb.from('times').delete().eq('id', r.time_id));
+      return 'Removed stopped bus time.';
+    }
+    const conflict = db.times.some(x => x.busId === r.bus_id && x.id !== r.time_id && x.time === r.new_time);
+    if (conflict) {
+      chk(await sb.from('times').delete().eq('id', r.time_id));
+    } else {
+      chk(await sb.from('times').update({ time: r.new_time, status: 'approved' }).eq('id', r.time_id));
+      chk(await sb.from('reports').delete().eq('id', r.id));
+    }
+    return 'Updated bus time.';
+  },
+  async dismissReport(id) { chk(await sb.from('reports').delete().eq('id', id)); return 'Report dismissed.'; },
+  async updateBus(id, b, desiredEntries) {
+    chk(await sb.from('buses').update(b).eq('id', id));
+    const curApproved = db.times.filter(x => x.busId === id && x.status === 'approved');
+    const keptUnchanged = new Set();
+    const desiredTimes = [];
+    const seen = new Set();
+    for (const e of desiredEntries) {
+      if (!e.time || seen.has(e.time)) continue;
+      seen.add(e.time);
+      desiredTimes.push(e.time);
+      const match = curApproved.find(x => x.id === e.tid && x.time === e.time);
+      if (match) keptUnchanged.add(match.id);
+    }
+    const toDelete = curApproved.filter(x => !keptUnchanged.has(x.id)).map(x => x.id);
+    if (toDelete.length) chk(await sb.from('times').delete().in('id', toDelete));
+    const unchangedTimes = new Set(curApproved.filter(x => keptUnchanged.has(x.id)).map(x => x.time));
+    const allPending = new Map(db.times.filter(x => x.busId === id && x.status !== 'approved').map(x => [x.time, x.id]));
+    const toApprove = [], toInsert = [];
+    for (const time of desiredTimes) {
+      if (unchangedTimes.has(time)) continue;
+      const pid = allPending.get(time);
+      if (pid) toApprove.push(pid);
+      else toInsert.push({ bus_id: id, time, status: 'approved' });
+    }
+    if (toApprove.length) chk(await sb.from('times').update({ status: 'approved' }).in('id', toApprove));
+    if (toInsert.length) chk(await sb.from('times').insert(toInsert));
+  },
+  async addBus(b, ts) {
+    let existing = db.buses.find(x => x.dir === b.dir && x.name.toLowerCase() === b.name.toLowerCase() && x.route.toLowerCase() === b.route.toLowerCase());
+    if (!existing) {
+      const r = await sb.from('buses').insert({ ...b, status: 'approved' }).select('id,status').single();
+      if (r.error) {
+        if (r.error.code !== '23505') chk(r);
+        const q = chk(await sb.from('buses').select('id,name,route,dir,status').eq('dir', b.dir));
+        existing = q.data.find(x => x.name.toLowerCase() === b.name.toLowerCase() && x.route.toLowerCase() === b.route.toLowerCase());
+        if (!existing) chk(r);
+      } else {
+        chk(await sb.from('times').insert(ts.map(time => ({ bus_id: r.data.id, time, status: 'approved' }))));
+        return 'Bus added.';
+      }
+    }
+    if (existing.status !== 'approved') chk(await sb.from('buses').update({ status: 'approved' }).eq('id', existing.id));
+    const cur = chk(await sb.from('times').select('id,time,status').eq('bus_id', existing.id)).data;
+    const byTime = new Map(cur.map(x => [x.time, x]));
+    const toApprove = [], toInsert = [];
+    for (const time of ts) {
+      const hit = byTime.get(time);
+      if (!hit) toInsert.push({ bus_id: existing.id, time, status: 'approved' });
+      else if (hit.status !== 'approved') toApprove.push(hit.id);
+    }
+    if (!toInsert.length && !toApprove.length) throw new Error('That bus already has all of those times.');
+    if (toApprove.length) chk(await sb.from('times').update({ status: 'approved' }).in('id', toApprove));
+    if (toInsert.length) chk(await sb.from('times').insert(toInsert));
+    return 'Added time(s) to existing bus.';
+  },
+  async addTimes(busId, ts) { chk(await sb.from('times').insert(ts.map(time => ({ bus_id: busId, time, status: 'approved' })))); },
+  async restore(r) {
+    chk(await sb.from('times').delete().not('id', 'is', null));
+    chk(await sb.from('buses').delete().not('id', 'is', null));
+    const map = {};
+    chk(await sb.from('buses').insert(r.buses.map(b => { map[b.id] = crypto.randomUUID(); return { id: map[b.id], name: b.name, route: b.route, dir: b.dir, status: b.status }; })));
+    const seen = new Set();
+    const ts = r.times.filter(x => { const k = map[x.busId] + x.time; return seen.has(k) ? false : seen.add(k); })
+      .map(x => ({ bus_id: map[x.busId], time: x.time, status: x.status }));
+    if (ts.length) chk(await sb.from('times').insert(ts));
+  }
+};
+
+/* ---------- Helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const mins = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const fmt = m => { const h = Math.floor(m / 60) % 24; return ((h + 11) % 12 + 1) + ':' + pad(m % 60) + ' ' + (h < 12 ? 'AM' : 'PM'); };
+const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+const DIRS = ['Kannur road', 'Manathavady road'];
+const KSRTC_TYPES = ['ORDINARY', 'FAST PASSENGER', 'SUPER FAST', 'SUPERFAST PREMIUM', 'OTHERS'];
+let flash = '', tab = 'time', lastNext = '', lastTouch = 0, restore = null, editingId = null;
+const timesOf = (id, st) => db.times.filter(x => x.busId === id && (!st || x.status === st)).sort((a, b) => mins(a.time) - mins(b.time));
+const timeInputs = () => `<label>Times it passes the college<div class="tl"><input type="time" name="t" required aria-label="Time"></div><button type="button" data-more>Add another time</button></label>`;
+const busNameInputs = () => `<div class="lbl">Bus type</div><input type="hidden" name="op" value="KSRTC"><div class="seg" style="margin:4px 0 12px" role="group" aria-label="Bus type"><button type="button" data-op="KSRTC" class="on">KSRTC</button><button type="button" data-op="Private">Private</button></div><div data-ksrtc><label>KSRTC category<select name="ksrtcType">${KSRTC_TYPES.map(t => `<option>${t}</option>`).join('')}</select></label><label data-other hidden>Bus name / type (for Others)<input name="otherName" maxlength="34" placeholder="e.g. SWIFT, MINNAL (leave blank for KSRTC)" disabled></label></div><div data-priv hidden><label>Private bus name<input name="privName" maxlength="40" disabled></label></div>`;
+const busName = f => {
+  if (f.get('op') === 'Private') return (f.get('privName') || '').trim();
+  const t = f.get('ksrtcType') || 'ORDINARY';
+  if (t !== 'OTHERS') return 'KSRTC ' + t;
+  const extra = (f.get('otherName') || '').trim().replace(/^ksrtc\b[\s:-]*/i, '');
+  return extra ? 'KSRTC ' + extra : 'KSRTC';
+};
+
+/* ---------- Backup / restore ---------- */
+function parseBackup(o) {
+  if (!o || !Array.isArray(o.buses) || !Array.isArray(o.times)) throw new Error('this is not a bus-times backup');
+  const st = x => x === 'pending' ? 'pending' : 'approved';
+  const buses = o.buses.map(b => {
+    if (!b || !b.id || !b.name || !b.route) throw new Error('a bus entry is missing its id, name or route');
+    if (!DIRS.includes(b.dir)) throw new Error(`"${b.name}" has road "${b.dir}", which must be one of: ${DIRS.join(', ')}`);
+    return { id: String(b.id), name: String(b.name).slice(0, 40), route: String(b.route).slice(0, 60), dir: b.dir, status: st(b.status) };
+  });
+  const ids = new Set(buses.map(b => b.id));
+  const times = o.times.filter(x => x && ids.has(String(x.busId)) && /^([01]\d|2[0-3]):[0-5]\d$/.test(x.time))
+    .map(x => ({ busId: String(x.busId), time: x.time, status: st(x.status) }));
+  return { buses, times };
+}
+function downloadBackup() {
+  const d = new Date(), ymd = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const blob = new Blob([JSON.stringify({ app: 'bus-times', version: 1, exported: d.toISOString(), buses: db.buses, times: db.times }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'bus-times-backup-' + ymd + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ---------- Views ---------- */
+function adminV() {
+  if (!admin) return `<form id="fl" class="card"><label>Email<input type="email" name="email" required autocomplete="username"></label><label>Password<input type="password" name="pw" required autocomplete="current-password"></label><button class="pri">Log in</button></form>`;
+  const pb = db.buses.filter(b => b.status === 'pending'), pt = db.times.filter(x => x.status === 'pending' && (db.buses.find(b => b.id === x.busId) || {}).status === 'approved');
+  const live = db.buses.filter(b => b.status === 'approved');
+  const busOf = id => db.buses.find(b => b.id === id);
+  const bn = id => esc((busOf(id) || {}).name || 'Removed bus');
+  const acts = (k, id) => `<div class="acts"><button class="pri" data-act="approve" data-k="${k}" data-id="${id}">Approve</button><button class="bad" data-act="remove" data-k="${k}" data-id="${id}">Reject</button></div>`;
+  const list = (arr, fn) => arr.length ? `<div class="card">${arr.map(fn).join('')}</div>` : '<p class="mut">Nothing waiting.</p>';
+  const renderReport = r => {
+    const b = busOf(r.bus_id);
+    const meta = b ? `${esc(b.dir)}, ${esc(b.route)}` : '';
+    const desc = r.kind === 'stopped' ? `${fmt(mins(r.old_time))} &mdash; no longer runs` : `${fmt(mins(r.old_time))} &rarr; ${fmt(mins(r.new_time))}`;
+    return `<div class="item"><div><b>${bn(r.bus_id)}</b> (${desc})<br><span class="mut">${meta}${r.note ? '<br>Note: ' + esc(r.note) : ''}</span></div>
+      <div class="acts"><button class="pri" data-act="applyreport" data-id="${r.id}">Apply</button><button class="bad" data-act="dismissreport" data-id="${r.id}">Dismiss</button></div></div>`;
+  };
+  const renderLive = b => {
+    const ts = timesOf(b.id, 'approved');
+    if (editingId === b.id) {
+      return `<form class="pad editbox" data-editform data-id="${b.id}">
+        <label>Bus name<input name="name" value="${esc(b.name)}" required maxlength="40"></label>
+        <label>Route or destination<input name="route" value="${esc(b.route)}" required maxlength="60"></label>
+        <label>Road<select name="dir">${DIRS.map(d => `<option${b.dir === d ? ' selected' : ''}>${d}</option>`).join('')}</select></label>
+        <div class="lbl" style="margin-bottom:4px">Times</div>
+        <div id="etList">${ts.map(x => `<div class="row" style="align-items:center;margin-bottom:6px"><input type="time" name="et" data-tid="${x.id}" value="${esc(x.time)}" required style="margin-top:0"><button type="button" class="bad" data-rmtime style="margin-top:0" aria-label="Remove time">&times;</button></div>`).join('')}</div>
+        <p style="margin:0 0 12px"><button type="button" data-addet>Add another time</button></p>
+        <div class="acts"><button class="pri">Save</button> <button type="button" data-act="canceledit">Cancel</button></div>
+      </form>`;
+    }
+    return `<div class="item"><div><b>${esc(b.name)}</b><br><span class="mut">${esc(b.dir)}, ${esc(b.route)}</span>
+      <div class="chips">${ts.map(x => `<button class="chip" data-act="remove" data-k="times" data-id="${x.id}" title="Remove this time">${fmt(mins(x.time))} &times;</button>`).join('')}</div></div>
+      <div class="acts"><button data-act="editbus" data-id="${b.id}">Edit</button><button class="bad" data-act="remove" data-k="buses" data-id="${b.id}">Remove</button></div></div>`;
+  };
+  return `
+    <h2>Suggested buses (${pb.length})</h2>
+    ${list(pb, b => `<div class="item"><div><b>${esc(b.name)}</b><br><span class="mut">${esc(b.dir)}, ${esc(b.route)}<br>${timesOf(b.id).map(x => fmt(mins(x.time))).join(', ')}</span></div>${acts('buses', b.id)}</div>`)}
+    <h2>Suggested times (${pt.length})</h2>
+    ${list(pt, x => `<div class="item"><div><b>${bn(x.busId)}</b> at ${fmt(mins(x.time))}<br><span class="mut">waiting for approval</span></div>${acts('times', x.id)}</div>`)}
+    <h2>Time reports (${db.reports.length})</h2>
+    ${list(db.reports, renderReport)}
+    <h2>Add a bus</h2>
+    <form id="fa" class="card">
+      ${busNameInputs()}
+      <label>Route or destination<input name="route" required maxlength="60"></label>
+      <label>Road<select name="dir">${DIRS.map(d => `<option>${d}</option>`).join('')}</select></label>
+      ${timeInputs()}
+      <button class="pri">Add bus</button></form>
+    <h2>Add times to a bus</h2>
+    ${live.length ? `<form id="fx" class="card"><label>Bus<select name="bus">${live.map(b => `<option value="${b.id}">${esc(b.name)} (${esc(b.dir)}, ${esc(b.route)})</option>`).join('')}</select></label>${timeInputs()}<button class="pri">Add times</button></form>` : '<p class="mut">Add a bus first.</p>'}
+    <h2>Live buses (${live.length})</h2>
+    ${list(live, renderLive)}
+    <h2>Backup</h2>
+    <div class="card"><div class="pad">
+      <button data-act="export">Download backup</button>
+      <label style="margin-top:14px">Restore from a backup file<input type="file" id="rf" accept=".json,application/json"></label>
+      ${restore ? `<p>This backup has ${restore.buses.length} buses and ${restore.times.length} times. Restoring replaces everything in the database. Download a backup first if you need the current data.</p>
+        <button class="pri" data-act="restore">Replace current data</button> <button data-act="cancelrestore">Cancel</button>` : ''}
+    </div></div>
+    <p><button data-act="logout">Log out</button></p>`;
+}
+
+/* ---------- Router ---------- */
+function render() {
+  const f = flash; flash = '';
+  $('#app').innerHTML = (f ? `<div class="flash" role="status">${esc(f)}</div>` : '') + adminV();
+  bind();
+}
+const run = async fn => { try { await fn(); } catch (e) { flash = e.message || 'Something went wrong.'; } };
+
+function bindBusForm(form) {
+  if (!form) return;
+  const opIn = form.querySelector('[name=op]'), kBox = form.querySelector('[data-ksrtc]'), pBox = form.querySelector('[data-priv]');
+  const kSel = form.querySelector('[name=ksrtcType]'), oWrap = form.querySelector('[data-other]'), oIn = form.querySelector('[name=otherName]'), pIn = form.querySelector('[name=privName]');
+  const sync = () => {
+    const isPriv = opIn.value === 'Private';
+    form.querySelectorAll('[data-op]').forEach(b => b.classList.toggle('on', b.dataset.op === opIn.value));
+    kBox.hidden = isPriv; pBox.hidden = !isPriv;
+    kSel.disabled = isPriv; pIn.disabled = !isPriv; pIn.required = isPriv;
+    const showOther = !isPriv && kSel.value === 'OTHERS';
+    oWrap.hidden = !showOther; oIn.disabled = !showOther;
+  };
+  form.querySelectorAll('[data-op]').forEach(b => b.onclick = () => { opIn.value = b.dataset.op; sync(); (opIn.value === 'Private' ? pIn : kSel).focus(); });
+  kSel.onchange = () => { sync(); if (kSel.value === 'OTHERS') oIn.focus(); };
+  sync();
+}
+
+function bind() {
+  bindBusForm($('#fa'));
+  document.querySelectorAll('[data-more]').forEach(btn => btn.onclick = () => {
+    const i = document.createElement('input'); i.type = 'time'; i.name = 't'; i.setAttribute('aria-label', 'Time');
+    btn.previousElementSibling.appendChild(i); i.focus();
+  });
+  const on = (id, fn) => { const f = $(id); if (f) f.onsubmit = e => { e.preventDefault(); fn(new FormData(f)); }; };
+  const times = f => [...new Set(f.getAll('t').filter(Boolean))].sort();
+  on('#fl', f => run(async () => { await api.login(f.get('email'), f.get('pw')); await load(); }).then(render));
+  on('#fa', f => run(async () => {
+    const name = busName(f), route = f.get('route').trim();
+    if (!name) throw new Error('Enter a bus name.');
+    if (!route) throw new Error('Enter a route or destination.');
+    flash = await api.addBus({ name, route, dir: f.get('dir') }, times(f));
+    await load();
+  }).then(render));
+  on('#fx', f => run(async () => { await api.addTimes(f.get('bus'), times(f)); flash = 'Times added.'; await load(); }).then(render));
+  const ef = $('[data-editform]');
+  if (ef) {
+    const etList = $('#etList');
+    etList.onclick = e => { if (e.target.matches('[data-rmtime]')) e.target.closest('.row').remove(); };
+    ef.querySelector('[data-addet]').onclick = () => {
+      const d = document.createElement('div');
+      d.className = 'row'; d.style.cssText = 'align-items:center;margin-bottom:6px';
+      d.innerHTML = '<input type="time" name="et" required style="margin-top:0"><button type="button" class="bad" data-rmtime style="margin-top:0" aria-label="Remove time">&times;</button>';
+      etList.appendChild(d); d.firstElementChild.focus();
+    };
+    ef.onsubmit = e => {
+      e.preventDefault();
+      run(async () => {
+        const name = ef.querySelector('[name=name]').value.trim(), route = ef.querySelector('[name=route]').value.trim(), dir = ef.querySelector('[name=dir]').value;
+        if (!name) throw new Error('Enter a bus name.');
+        if (!route) throw new Error('Enter a route or destination.');
+        const entries = [...ef.querySelectorAll('[name=et]')].map(i => ({ tid: i.dataset.tid || '', time: i.value }));
+        await api.updateBus(ef.dataset.id, { name, route, dir }, entries);
+        editingId = null; flash = 'Bus updated.'; await load();
+      }).then(render);
+    };
+  }
+  const rf = $('#rf');
+  if (rf) rf.onchange = () => {
+    const file = rf.files[0]; if (!file) return;
+    const fr = new FileReader();
+    fr.onload = () => { try { restore = parseBackup(JSON.parse(fr.result)); } catch (e) { restore = null; flash = 'Could not read that file: ' + e.message + '.'; } render(); };
+    fr.readAsText(file);
+  };
+  document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => run(async () => {
+    const { act, k, id } = b.dataset;
+    if (act === 'approve') await api.approve(k, id);
+    if (act === 'remove') await api.remove(k, id);
+    if (act === 'applyreport') flash = await api.applyReport(id);
+    if (act === 'dismissreport') flash = await api.dismissReport(id);
+    if (act === 'editbus') { editingId = id; return; }
+    if (act === 'canceledit') { editingId = null; return; }
+    if (act === 'logout') await api.logout();
+    if (act === 'export') { downloadBackup(); flash = 'Backup downloaded.'; }
+    if (act === 'cancelrestore') restore = null;
+    if (act === 'restore' && restore) { await api.restore(restore); restore = null; flash = 'Backup restored.'; }
+    if (admin && !['export', 'editbus', 'canceledit', 'cancelrestore'].includes(act)) await load();
+  }).then(render));
+}
+
+const getTheme = () => {
+  let t = null; try { t = localStorage.getItem('theme'); } catch {}
+  if (t === 'light' || t === 'dark') return t;
+  return matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
+};
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  const btn = $('#themeBtn');
+  if (!btn) return;
+  const next = t === 'dark' ? 'light' : 'dark';
+  btn.textContent = t === 'dark' ? '☀ Light' : '☾ Dark';
+  btn.setAttribute('aria-label', `Switch to ${next} mode`);
+}
+applyTheme(getTheme());
+$('#themeBtn').onclick = () => {
+  const next = getTheme() === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('theme', next); } catch {}
+  applyTheme(next);
+};
+matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change', () => {
+  try { if (!localStorage.getItem('theme')) applyTheme(getTheme()); } catch {}
+});
+(async function boot() {
+  if (!sb) { $('#app').innerHTML = '<p class="flash">Set SUPABASE_URL and SUPABASE_ANON_KEY at the top of this file.</p>'; return; }
+  try {
+    const { data } = await sb.auth.getSession();
+    if (data.session) { const r = await sb.rpc('is_admin'); admin = r.data === true; if (admin) await load(); }
+  } catch (e) { flash = e.message; }
+  render();
+})();
+</script>
+</body>
+</html>

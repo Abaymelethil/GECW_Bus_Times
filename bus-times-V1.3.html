@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GECW Bus Times — GEC Wayanad Bus Timetable (Kannur &amp; Manathavady Road)</title>
+<meta name="description" content="Live college bus timetable for Government Engineering College Wayanad (GECW), Thalappuzha. Check KSRTC and private bus timings on Kannur road and Manathavady road, countdowns, and report schedule updates.">
+<meta name="robots" content="index,follow">
+<meta name="google-site-verification" content="DziV0e_zjai8i7dtDTNOyU6ym3k6AF-veMC-rbpantg">
+<link rel="canonical" href="https://gecwtimes.netlify.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GECW Bus Times">
+<meta property="og:title" content="GECW Bus Times — GEC Wayanad Bus Timetable">
+<meta property="og:description" content="Live KSRTC and private bus timings passing Government Engineering College Wayanad (GECW), Thalappuzha on Kannur road and Manathavady road.">
+<meta property="og:url" content="https://gecwtimes.netlify.app/">
+<meta property="og:image" content="https://gecwtimes.netlify.app/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="GECW Bus Times — GEC Wayanad Bus Timetable">
+<meta name="twitter:description" content="Live KSRTC and private bus timings passing GEC Wayanad (GECW), Thalappuzha.">
+<meta name="twitter:image" content="https://gecwtimes.netlify.app/icon-512.png">
+<meta name="theme-color" content="#101215">
+<meta name="application-name" content="GECW Bus Times">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"GECW Bus Times","alternateName":["GEC Wayanad Bus Times","College Bus Times GECW"],"url":"https://gecwtimes.netlify.app/"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eceff1;--card:#fff;--ink:#15191c;--mut:#5d676e;--line:#d5dade;--acc:#1f7a5a;--accink:#fff;--bad:#b3322a;--board:#101215;--led:#ffb000;--ledmut:#a0720a;--notbg:#fff6db;--notbd:#d99414;--notink:#5c3a00;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121416;--card:#1b1e21;--ink:#e9ecee;--mut:#97a1a8;--line:#2d3236;--acc:#4cc39a;--accink:#08130f;--bad:#f08a80;--board:#0a0b0c;--notbg:#261f10;--notbd:#ffb000;--notink:#ffd479;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121416;--card:#1b1e21;--ink:#e9ecee;--mut:#97a1a8;--line:#2d3236;--acc:#4cc39a;--accink:#08130f;--bad:#f08a80;--board:#0a0b0c;--notbg:#261f10;--notbd:#ffb000;--notink:#ffd479;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+header{background:var(--board);color:var(--led);padding:14px 16px 0}
+header .top{max-width:640px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header h1{margin:0;font:400 22px/1.2 "DotGothic16",monospace;letter-spacing:.04em}
+header .sub{max-width:640px;margin:2px auto 0;font-size:13px;color:var(--ledmut)}
+#themeBtn{margin:0;padding:5px 10px;font-size:13px;background:transparent;color:var(--led);border:1px solid color-mix(in srgb,var(--ledmut) 65%,transparent);flex:none}
+nav{max-width:640px;margin:10px auto 0;display:flex;gap:4px}
+nav a{color:var(--ledmut);text-decoration:none;padding:8px 14px;border-radius:8px 8px 0 0;font-weight:700}
+nav a.on{background:var(--bg);color:var(--ink)}
+main{max-width:640px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 14px;overflow:hidden}
+.card>.pad,form.card{padding:14px}
+.board{background:var(--board);color:var(--led);padding:10px 14px;font-family:"DotGothic16",monospace}
+.board b{font-weight:400;font-size:20px;display:block}
+.board span{color:var(--ledmut);font-size:14px}
+.pad h4{margin:10px 0 6px;font-size:14px;color:var(--mut);font-weight:700}
+.pad h4:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 9px;font-variant-numeric:tabular-nums}
+.chip i{color:var(--mut);font-style:normal;font-size:13px}
+.mut{color:var(--mut)}
+label{display:block;margin:0 0 12px;font-weight:700}
+input,select{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.row{display:flex;gap:8px}.row input{margin-top:4px}
+button{font:inherit;font-weight:700;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;margin-top:4px}
+button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+button.bad{color:var(--bad)}
+a.btn{display:inline-block;margin-top:10px;padding:9px 14px;border-radius:8px;background:var(--acc);color:var(--accink);text-decoration:none;font-weight:700}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.seg{display:flex;gap:6px;margin-bottom:14px}.seg button{flex:1;margin:0}.seg .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg.sm{margin-bottom:10px}.seg.sm button{padding:8px 6px;font-size:14px}
+.filter{margin:0 0 10px}
+.notice,.tip{margin:0 0 12px;padding:9px 12px;border-radius:8px;border:1px solid var(--notbd);border-left:4px solid var(--notbd);background:var(--notbg);color:var(--notink);font-size:14px;font-weight:700;text-align:left;line-height:1.35}
+.notice{position:sticky;top:8px;z-index:10;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.tip{margin:6px 0 8px;padding:8px 11px;font-weight:400}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}.item div{min-width:0}.item .acts{display:flex;gap:6px;flex:none}.item button{margin:0}
+.flash{background:var(--card);border:1px solid var(--acc);border-radius:8px;padding:10px 14px;margin-bottom:14px}
+.slots{list-style:none;margin:0 0 14px;padding:0}
+.slot{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line);border-left:4px solid transparent}
+.slot:first-child{border-top:0}
+.slot .when{font:400 18px/1.2 "DotGothic16",monospace;background:var(--board);color:var(--led);padding:6px 8px;border-radius:6px;min-width:82px;text-align:center;flex:none}
+.slot .what{flex:1;min-width:0;display:flex;flex-direction:column}
+.slot .toprow{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.slot .cd{font-size:13px;font-weight:700;color:var(--acc);white-space:nowrap;flex:none}
+.slot .what span{font-size:14px}
+.slot a{color:var(--acc);font-weight:700;flex:none}
+.slot.past{opacity:.45}
+.slot.next{border-left-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+#nowline{display:flex;align-items:center;gap:8px;padding:6px 14px;color:var(--bad);font-size:13px;font-weight:700;background:color-mix(in srgb,var(--bad) 8%,var(--card))}
+#nowline::before{content:"";width:10px;height:2px;background:var(--bad);flex:none}
+#nowline::after{content:"";height:2px;background:var(--bad);flex:1}
+#nowline span{line-height:1.2}
+#nowline+.slot{border-top:0}
+summary{padding:12px 14px;cursor:pointer;font-weight:700}
+details .item a{color:var(--acc);font-weight:700}
+#tl input{margin-bottom:6px}
+.chips button.chip{margin:0;font-weight:400;padding:2px 9px;cursor:pointer}
+h2{font-size:17px;margin:22px 0 8px}
+.lbl{font-weight:700;display:block}
+.foot{max-width:640px;margin:4px auto 24px;padding:0 16px;font-size:14px;color:var(--mut);text-align:center}
+.foot a{color:var(--acc);font-weight:700}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>GECW Bus Times</h1>
+    <button type="button" id="themeBtn" aria-label="Switch theme"></button>
+  </div>
+  <p class="sub">GEC Wayanad &middot; Thalappuzha &middot; Kannur &amp; Manathavady road</p>
+  <nav>
+    <a href="#/" data-v="home">Buses</a>
+    <a href="#/add" data-v="add">Add</a>
+  </nav>
+</header>
+<main id="app"><noscript><p class="mut">Live KSRTC and private bus timetable for Government Engineering College Wayanad (GECW), Thalappuzha — covering Kannur road and Manathavady road routes. Enable JavaScript to view live times and countdowns.</p></noscript></main>
+<footer class="foot">Notice anything else or need help? Contact <a href="mailto:grootwithwifi@gmail.com?subject=GECW%20Bus%20Times">grootwithwifi@gmail.com</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ---------- Backend (Supabase) ---------- */
+const SUPABASE_URL = 'https://pvdmcxpxntxzowgrplge.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_Atu8qHYrmT06pLSYK4NsMA_kp3XDHwf';
+const sb = (typeof supabase !== 'undefined' && SUPABASE_URL.startsWith('http')) ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+let db = { buses: [], times: [] };
+const CACHE_KEY = 'gecw_cache_v1';
+let offlineNote = '';
+async function load() {
+  const [b, t] = await Promise.all([
+    sb.from('buses').select('id,name,route,dir').eq('status', 'approved'),
+    sb.from('times').select('id,bus_id,time').eq('status', 'approved')]);
+  if (b.error || t.error) throw (b.error || t.error);
+  db.buses = b.data.map(x => ({ ...x, status: 'approved' }));
+  db.times = t.data.map(x => ({ id: x.id, busId: x.bus_id, time: x.time, status: 'approved' }));
+  offlineNote = '';
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ buses: db.buses, times: db.times, savedAt: Date.now() })); } catch {}
+}
+function loadCached() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+    if (!c || !Array.isArray(c.buses) || !Array.isArray(c.times)) return false;
+    db.buses = c.buses; db.times = c.times;
+    offlineNote = 'Offline — showing saved timetable (' + new Date(c.savedAt).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) + ').';
+    return true;
+  } catch { return false; }
+}
+async function rpc(fn, args) { const { data, error } = await sb.rpc(fn, args); if (error) throw error; return data; }
+
+/* ---------- Helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const mins = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const fmt = m => { const h = Math.floor(m / 60) % 24; return ((h + 11) % 12 + 1) + ':' + pad(m % 60) + ' ' + (h < 12 ? 'AM' : 'PM'); };
+const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+const DIRS = ['Kannur road', 'Manathavady road'];
+const KSRTC_TYPES = ['ORDINARY', 'FAST PASSENGER', 'SUPER FAST', 'SUPERFAST PREMIUM', 'OTHERS'];
+let flash = '', tab = 'bus', timeMode = 'add', roadFilter = 'All', query = '', lastNext = '', lastTouch = 0, lastView = '', restore = null;
+const timesOf = (id, st) => db.times.filter(x => x.busId === id && (!st || x.status === st)).sort((a, b) => mins(a.time) - mins(b.time));
+const timeInputs = () => `<div style="margin-bottom:12px"><div class="lbl">Times it passes the college</div><p class="tip"><b>Reminder:</b> Enter the time 2–3 minutes late on purpose (e.g. if noticed at 11:45, give 11:47) — this helps people catch the bus due to a sense of urgency.</p><div id="tl"><input type="time" name="t" required aria-label="Time"></div><button type="button" data-more>Add another time</button></div>`;
+const busNameInputs = () => `<div class="lbl">Bus type</div><input type="hidden" name="op" value="KSRTC"><div class="seg" style="margin:4px 0 12px" role="group" aria-label="Bus type"><button type="button" data-op="KSRTC" class="on">KSRTC</button><button type="button" data-op="Private">Private</button></div><div data-ksrtc><label>KSRTC category<select name="ksrtcType">${KSRTC_TYPES.map(t => `<option>${t}</option>`).join('')}</select></label><label data-other hidden>Bus name / type (for Others)<input name="otherName" maxlength="34" placeholder="e.g. SWIFT, MINNAL (leave blank for KSRTC)" disabled></label></div><div data-priv hidden><label>Private bus name<input name="privName" maxlength="40" disabled></label></div>`;
+const busName = f => {
+  if (f.get('op') === 'Private') return (f.get('privName') || '').trim();
+  const t = f.get('ksrtcType') || 'ORDINARY';
+  if (t !== 'OTHERS') return 'KSRTC ' + t;
+  const extra = (f.get('otherName') || '').trim().replace(/^ksrtc\b[\s:-]*/i, '');
+  return extra ? 'KSRTC ' + extra : 'KSRTC';
+};
+const fmtWait = diff => {
+  if (diff <= 0) return 'Now';
+  if (diff < 60) return `in ${diff} min`;
+  const h = Math.floor(diff / 60), m = diff % 60;
+  return m ? `in ${h}h ${m}m` : `in ${h}h`;
+};
+
+/* ---------- Views ---------- */
+function matchesBus(b) {
+  if (roadFilter !== 'All' && b.dir !== roadFilter) return false;
+  const q = norm(query);
+  return !q || norm(b.name + ' ' + b.route + ' ' + b.dir).includes(q);
+}
+
+function renderList() {
+  const live = db.buses.filter(b => b.status === 'approved' && matchesBus(b));
+  const slots = [], waiting = [];
+  live.forEach(b => {
+    const ts = timesOf(b.id, 'approved');
+    if (!ts.length) waiting.push(b);
+    ts.forEach(x => slots.push({ b, t: mins(x.time) }));
+  });
+  slots.sort((x, y) => x.t - y.t);
+  if (!live.length) return '<p class="mut">No matching buses found.</p>';
+  const rows = slots.map(({ b, t }) => `<li class="slot" data-m="${t}" data-id="${b.id}-${t}">
+      <div class="when">${fmt(t)}</div>
+      <div class="what"><div class="toprow"><b>${esc(b.name)}</b><span class="cd"></span></div><span class="mut">${esc(b.dir)}, ${esc(b.route)}</span></div></li>`).join('');
+  const wait = waiting.length ? `<details class="card"><summary>No times yet (${waiting.length})</summary>${waiting.map(b =>
+    `<div class="item"><div><b>${esc(b.name)}</b><br><span class="mut">${esc(b.dir)}</span></div></div>`).join('')}</details>` : '';
+  const list = slots.length
+    ? `<ol id="slots" class="card slots">${rows}<li id="nowline" aria-label="Current time"><span></span></li></ol>`
+    : '<p class="mut">No times listed yet. Open the Add tab to add one.</p>';
+  return list + wait;
+}
+
+function homeV() {
+  const live = db.buses.filter(b => b.status === 'approved');
+  if (!live.length) return '<p class="mut">No buses yet. The admin adds the first ones; after that anyone can add more times or suggest buses from the Add tab.</p>';
+  const dirSeg = `<div class="seg sm" role="group" aria-label="Filter by road">${['All', ...DIRS].map(d => `<button type="button" data-dir="${d}" class="${roadFilter === d ? 'on' : ''}">${d === 'All' ? 'All roads' : d}</button>`).join('')}</div>`;
+  const search = `<input id="q" class="filter" type="search" value="${esc(query)}" placeholder="Search bus or destination…" aria-label="Search bus or destination">`;
+  const notice = `<p class="notice">Times may vary depending on the traffic conditions.</p>`;
+  const report = `<div class="card"><div class="item"><div><b>Notice any difference in time or want to add new buses?</b><br><span class="mut">Help keep the timetable accurate</span></div><a class="btn" style="margin:0;flex:none" href="#/add/time">Report here</a></div></div>`;
+  return dirSeg + search + notice + `<div id="listWrap">${renderList()}</div>` + report;
+}
+
+function addV() {
+  const bs = db.buses.filter(b => b.status === 'approved');
+  const tabs = `<div class="seg"><button data-tab="bus" class="${tab === 'bus' ? 'on' : ''}">Suggest a bus</button><button data-tab="time" class="${tab === 'time' ? 'on' : ''}">Add a time</button></div>`;
+  if (tab === 'time') {
+    if (!bs.length) return tabs + '<p class="mut">No buses to add times to yet.</p>';
+    const modeSeg = `<div class="seg sm"><button type="button" data-tmode="add" class="${timeMode === 'add' ? 'on' : ''}">Add missing time</button><button type="button" data-tmode="report" class="${timeMode === 'report' ? 'on' : ''}">Report wrong / stopped</button></div>`;
+    if (timeMode === 'report') {
+      const slots = [];
+      bs.forEach(b => timesOf(b.id, 'approved').forEach(t => slots.push({ b, t })));
+      slots.sort((a, b) => mins(a.t.time) - mins(b.t.time));
+      if (!slots.length) return tabs + modeSeg + '<p class="mut">No listed times to report yet.</p>';
+      return tabs + modeSeg + `<form id="fr" class="card">
+        <label>Listed bus &amp; time<select name="timeId">${slots.map(s => `<option value="${s.t.id}">${fmt(mins(s.t.time))} — ${esc(s.b.name)} (${esc(s.b.dir)}, ${esc(s.b.route)})</option>`).join('')}</select></label>
+        <div class="lbl">What changed?</div><input type="hidden" name="kind" value="changed">
+        <div class="seg" style="margin:4px 0 12px" role="group" aria-label="Report type"><button type="button" data-rkind="changed" class="on">Time changed</button><button type="button" data-rkind="stopped">No longer runs</button></div>
+        <label data-newtime>Correct time<input type="time" name="newTime" required></label>
+        <label>Note (optional)<input name="note" maxlength="120" placeholder="e.g. Comes 10 min early"></label>
+        <button class="pri">Send report</button></form>`;
+    }
+    return tabs + modeSeg + `<form id="ft" class="card">
+      <label>Bus<select name="bus">${bs.map(b => `<option value="${b.id}">${esc(b.name)} (${esc(b.dir)}, ${esc(b.route)})</option>`).join('')}</select></label>
+      ${timeInputs()}
+      <button class="pri">Send times</button></form>`;
+  }
+  return tabs + `<form id="fb" class="card">
+    ${busNameInputs()}
+    <label>Route or destination<input name="route" required maxlength="60"></label>
+    <label>Road<select name="dir">${DIRS.map(d => `<option>${d}</option>`).join('')}</select></label>
+    ${timeInputs()}
+    <button class="pri">Send bus</button></form>`;
+}
+
+/* ---------- Router ---------- */
+function render() {
+  const parts = location.hash.replace(/^#\/?/, '').split('/');
+  const view = parts[0] === 'add' ? 'add' : 'home';
+  if (view === 'add') {
+    if (parts[1] === 'report') { tab = 'time'; timeMode = 'report'; }
+    else if (parts[1] === 'time') { tab = 'time'; }
+    else { tab = 'bus'; }
+  }
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.v === view));
+  const f = flash || offlineNote; flash = '';
+  $('#app').innerHTML = (f ? `<div class="flash" role="status">${esc(f)}</div>` : '') + ({ home: homeV, add: addV })[view]();
+  bind();
+  lastNext = '';
+  if (view !== lastView) { lastView = view; scrollTo(0, 0); }
+  if (view === 'home') tick(true);
+}
+
+function bindBusForm(form) {
+  if (!form) return;
+  const opIn = form.querySelector('[name=op]'), kBox = form.querySelector('[data-ksrtc]'), pBox = form.querySelector('[data-priv]');
+  const kSel = form.querySelector('[name=ksrtcType]'), oWrap = form.querySelector('[data-other]'), oIn = form.querySelector('[name=otherName]'), pIn = form.querySelector('[name=privName]');
+  const sync = () => {
+    const isPriv = opIn.value === 'Private';
+    form.querySelectorAll('[data-op]').forEach(b => b.classList.toggle('on', b.dataset.op === opIn.value));
+    kBox.hidden = isPriv; pBox.hidden = !isPriv;
+    kSel.disabled = isPriv; pIn.disabled = !isPriv; pIn.required = isPriv;
+    const showOther = !isPriv && kSel.value === 'OTHERS';
+    oWrap.hidden = !showOther; oIn.disabled = !showOther;
+  };
+  form.querySelectorAll('[data-op]').forEach(b => b.onclick = () => { opIn.value = b.dataset.op; sync(); (opIn.value === 'Private' ? pIn : kSel).focus(); });
+  kSel.onchange = () => { sync(); if (kSel.value === 'OTHERS') oIn.focus(); };
+  sync();
+}
+
+function bindReportForm(form) {
+  if (!form) return;
+  const kIn = form.querySelector('[name=kind]'), ntWrap = form.querySelector('[data-newtime]'), ntIn = form.querySelector('[name=newTime]');
+  const sync = () => {
+    const stopped = kIn.value === 'stopped';
+    form.querySelectorAll('[data-rkind]').forEach(b => b.classList.toggle('on', b.dataset.rkind === kIn.value));
+    ntWrap.hidden = stopped; ntIn.disabled = stopped; ntIn.required = !stopped;
+  };
+  form.querySelectorAll('[data-rkind]').forEach(b => b.onclick = () => { kIn.value = b.dataset.rkind; sync(); });
+  sync();
+}
+
+function bind() {
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+    const nextHash = b.dataset.tab === 'time' ? '#/add/time' : '#/add';
+    if (b.dataset.tab === 'time') timeMode = 'add';
+    if (location.hash === nextHash) { tab = b.dataset.tab; render(); } else location.hash = nextHash;
+  });
+  document.querySelectorAll('[data-tmode]').forEach(b => b.onclick = () => { timeMode = b.dataset.tmode; render(); });
+  document.querySelectorAll('[data-dir]').forEach(b => b.onclick = () => {
+    roadFilter = b.dataset.dir;
+    document.querySelectorAll('[data-dir]').forEach(x => x.classList.toggle('on', x.dataset.dir === roadFilter));
+    $('#listWrap').innerHTML = renderList();
+    tick(false, true);
+  });
+  const qEl = $('#q');
+  if (qEl) qEl.oninput = () => { query = qEl.value; $('#listWrap').innerHTML = renderList(); tick(false, true); };
+  bindBusForm($('#fb'));
+  bindReportForm($('#fr'));
+  const more = $('[data-more]');
+  if (more) more.onclick = () => { const i = document.createElement('input'); i.type = 'time'; i.name = 't'; i.setAttribute('aria-label', 'Time'); $('#tl').appendChild(i); i.focus(); };
+  const on = (id, fn) => { const f = $(id); if (f) f.onsubmit = e => { e.preventDefault(); fn(new FormData(f)); }; };
+  const times = f => [...new Set(f.getAll('t').filter(Boolean))].sort();
+  const send = (id, call) => on(id, async f => {
+    try { flash = await call(f); await load(); } catch (e) { flash = e.message || 'Something went wrong. Try again.'; }
+    render();
+  });
+  const OK = 'Sent for approval. It shows up once the admin approves it.';
+  send('#ft', async f => (await rpc('submit_times', { p_bus: f.get('bus'), p_times: times(f) })) ? OK : 'Those times are already listed or waiting for approval.');
+  send('#fb', async f => {
+    const name = busName(f), route = f.get('route').trim();
+    if (!name) throw new Error('Enter a bus name.');
+    if (!route) throw new Error('Enter a route or destination.');
+    await rpc('submit_bus', { p_name: name, p_route: route, p_dir: f.get('dir'), p_times: times(f) });
+    return OK;
+  });
+  send('#fr', async f => {
+    const kind = f.get('kind');
+    await rpc('submit_report', { p_time_id: f.get('timeId'), p_kind: kind, p_new_time: kind === 'changed' ? f.get('newTime') : null, p_note: f.get('note') || null });
+    return 'Report sent for review. Thank you!';
+  });
+}
+
+// Marks past/next rows, moves the "now" line, and scrolls to the next bus when it changes.
+function tick(initial, noScroll) {
+  const list = $('#slots'); if (!list) return;
+  const d = new Date(), now = d.getHours() * 60 + d.getMinutes();
+  let next = null;
+  list.querySelectorAll('.slot').forEach(r => {
+    const past = +r.dataset.m < now;
+    r.classList.toggle('past', past); r.classList.remove('next');
+    r.querySelector('.cd').textContent = '';
+    if (!past && !next) next = r;
+  });
+  const line = $('#nowline'); line.firstElementChild.textContent = 'Now, ' + fmt(now);
+  if (next) {
+    next.classList.add('next');
+    next.querySelector('.cd').textContent = fmtWait(+next.dataset.m - now);
+    list.insertBefore(line, next);
+  } else list.appendChild(line);
+  const key = next ? next.dataset.id : 'end';
+  if (initial || key !== lastNext) {
+    lastNext = key;
+    if (!noScroll && (initial || Date.now() - lastTouch > 30000)) (next || line).scrollIntoView({ block: 'center', behavior: initial ? 'auto' : 'smooth' });
+  }
+}
+const getTheme = () => {
+  let t = null; try { t = localStorage.getItem('theme'); } catch {}
+  if (t === 'light' || t === 'dark') return t;
+  return matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
+};
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  const btn = $('#themeBtn');
+  if (!btn) return;
+  const next = t === 'dark' ? 'light' : 'dark';
+  btn.textContent = t === 'dark' ? '☀ Light' : '☾ Dark';
+  btn.setAttribute('aria-label', `Switch to ${next} mode`);
+}
+applyTheme(getTheme());
+$('#themeBtn').onclick = () => {
+  const next = getTheme() === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('theme', next); } catch {}
+  applyTheme(next);
+};
+matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change', () => {
+  try { if (!localStorage.getItem('theme')) applyTheme(getTheme()); } catch {}
+});
+['wheel', 'touchmove', 'keydown'].forEach(ev => addEventListener(ev, () => { lastTouch = Date.now(); }, { passive: true }));
+setInterval(() => tick(false), 15000);
+addEventListener('hashchange', render);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && sb) load().then(render).catch(() => {}); });
+(async function boot() {
+  if (!sb) { $('#app').innerHTML = '<p class="flash">Set SUPABASE_URL and SUPABASE_ANON_KEY at the top of this file.</p>'; return; }
+  $('#app').innerHTML = '<p class="mut">Loading times…</p>';
+  try { await load(); } catch (e) {
+    if (!loadCached()) { $('#app').innerHTML = `<p class="flash">Could not load the timetable: ${esc(e.message)}</p>`; return; }
+  }
+  render();
+})();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
+</script>
+</body>
+</html>

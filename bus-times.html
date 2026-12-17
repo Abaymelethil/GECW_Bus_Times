@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>College bus times</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eceff1;--card:#fff;--ink:#15191c;--mut:#5d676e;--line:#d5dade;--acc:#1f7a5a;--accink:#fff;--bad:#b3322a;--board:#101215;--led:#ffb000;--ledmut:#a0720a}
+@media(prefers-color-scheme:dark){:root{--bg:#121416;--card:#1b1e21;--ink:#e9ecee;--mut:#97a1a8;--line:#2d3236;--acc:#4cc39a;--accink:#08130f;--bad:#f08a80;--board:#0a0b0c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+header{background:var(--board);color:var(--led);padding:14px 16px 0}
+header h1{margin:0 auto;max-width:640px;font:400 22px/1.2 "DotGothic16",monospace;letter-spacing:.04em}
+nav{max-width:640px;margin:10px auto 0;display:flex;gap:4px}
+nav a{color:var(--ledmut);text-decoration:none;padding:8px 14px;border-radius:8px 8px 0 0;font-weight:700}
+nav a.on{background:var(--bg);color:var(--ink)}
+main{max-width:640px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 14px;overflow:hidden}
+.card>.pad,form.card{padding:14px}
+.board{background:var(--board);color:var(--led);padding:10px 14px;font-family:"DotGothic16",monospace}
+.board b{font-weight:400;font-size:20px;display:block}
+.board span{color:var(--ledmut);font-size:14px}
+.pad h4{margin:10px 0 6px;font-size:14px;color:var(--mut);font-weight:700}
+.pad h4:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 9px;font-variant-numeric:tabular-nums}
+.chip i{color:var(--mut);font-style:normal;font-size:13px}
+.mut{color:var(--mut)}
+label{display:block;margin:0 0 12px;font-weight:700}
+input,select{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.row{display:flex;gap:8px}.row input{margin-top:4px}
+button{font:inherit;font-weight:700;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;margin-top:4px}
+button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+button.bad{color:var(--bad)}
+a.btn{display:inline-block;margin-top:10px;padding:9px 14px;border-radius:8px;background:var(--acc);color:var(--accink);text-decoration:none;font-weight:700}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.seg{display:flex;gap:6px;margin-bottom:14px}.seg button{flex:1;margin:0}.seg .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}.item div{min-width:0}.item .acts{display:flex;gap:6px;flex:none}.item button{margin:0}
+.flash{background:var(--card);border:1px solid var(--acc);border-radius:8px;padding:10px 14px;margin-bottom:14px}
+h2{font-size:17px;margin:22px 0 8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>College bus times</h1>
+  <nav>
+    <a href="#/" data-v="home">Buses</a>
+    <a href="#/report" data-v="report">Report</a>
+    <a href="#/admin" data-v="admin">Admin</a>
+  </nav>
+</header>
+<main id="app"></main>
+
+<script>
+/* ---------- Data layer ----------
+   This is a localStorage mock so the UI works offline.
+   To go live, replace the `api` object with Supabase calls (same method names);
+   the admin check must become real auth + row-level security. */
+const KEY = 'busapp.v1';
+let db = { buses: [], reports: [] };
+try { db = JSON.parse(localStorage.getItem(KEY)) || db; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
+const uid = () => Math.random().toString(36).slice(2, 10);
+const dev = (() => {
+  try { let d = localStorage.getItem('busapp.dev'); if (!d) { d = uid() + uid(); localStorage.setItem('busapp.dev', d); } return d; }
+  catch (e) { return 'anon'; }
+})();
+let admin = false;
+try { admin = sessionStorage.getItem('busapp.admin') === '1'; } catch (e) {}
+
+const TRUST_AFTER = 3;      // approved reports before a device's time reports auto-publish
+const COOLDOWN_MS = 120000; // one report per bus per device per 2 minutes
+
+const api = {
+  trusted: d => db.reports.filter(r => r.dev === d && r.status === 'approved').length >= TRUST_AFTER,
+  addBus(b) {
+    db.buses.push({ id: uid(), ...b, dev, t: Date.now(), status: admin ? 'approved' : 'pending' });
+    save();
+  },
+  addReport(r) {
+    if (db.reports.some(x => x.dev === dev && x.busId === r.busId && Date.now() - x.t < COOLDOWN_MS))
+      return 'You just reported this bus. Wait a couple of minutes before sending another time.';
+    const auto = admin || api.trusted(dev);
+    db.reports.push({ id: uid(), ...r, date: today(), dev, t: Date.now(), status: auto ? 'approved' : 'pending' });
+    save();
+    return auto ? 'Published.' : 'Sent for approval. It shows up once the admin approves it.';
+  },
+  approve(kind, id) { const x = db[kind].find(x => x.id === id); if (x) { x.status = 'approved'; save(); } },
+  remove(kind, id) {
+    db[kind] = db[kind].filter(x => x.id !== id);
+    if (kind === 'buses') db.reports = db.reports.filter(r => r.busId !== id);
+    save();
+  },
+  login(pw) {
+    if (pw !== 'admin') return false; // mock password
+    admin = true; try { sessionStorage.setItem('busapp.admin', '1'); } catch (e) {}
+    return true;
+  },
+  logout() { admin = false; try { sessionStorage.removeItem('busapp.admin'); } catch (e) {} }
+};
+
+/* ---------- Helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const nowHM = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const mins = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const fmt = m => { const h = Math.floor(m / 60) % 24; return ((h + 11) % 12 + 1) + ':' + pad(m % 60) + ' ' + (h < 12 ? 'AM' : 'PM'); };
+const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+const DIRS = ['Towards college', 'Away from college'];
+let flash = '', tab = 'time';
+
+// Groups reports into usual times: times within 8 minutes of each other merge; needs 2+ reports.
+function usual(rs) {
+  const m = rs.map(r => mins(r.time)).sort((a, b) => a - b), out = [];
+  let c = [];
+  m.forEach(x => { if (c.length && x - c[c.length - 1] > 8) { out.push(c); c = []; } c.push(x); });
+  if (c.length) out.push(c);
+  return out.filter(c => c.length >= 2).map(c => [c[c.length >> 1], c.length]);
+}
+
+/* ---------- Views ---------- */
+function homeV() {
+  const buses = db.buses.filter(b => b.status === 'approved');
+  if (!buses.length) return '<p class="mut">No buses added yet. The admin adds the first ones; after that anyone can suggest more from the Report tab.</p>';
+  return buses.map(b => {
+    const rs = db.reports.filter(r => r.busId === b.id && r.status === 'approved');
+    const td = rs.filter(r => r.date === today()).map(r => r.time).sort();
+    const us = usual(rs);
+    return `<section class="card">
+      <div class="board"><b>${esc(b.name)}</b><span>${esc(b.route)}, ${esc(b.dir)}</span></div>
+      <div class="pad">
+        <h4>Seen today</h4>
+        ${td.length ? `<div class="chips">${td.map(t => `<span class="chip">${fmt(mins(t))}</span>`).join('')}</div>` : '<span class="mut">No reports yet today.</span>'}
+        <h4>Usual times</h4>
+        ${us.length ? `<div class="chips">${us.map(([t, n]) => `<span class="chip">${fmt(t)} <i>(${n} reports)</i></span>`).join('')}</div>` : '<span class="mut">Not enough reports yet.</span>'}
+        <a class="btn" href="#/report/${b.id}">Report a time</a>
+      </div></section>`;
+  }).join('');
+}
+
+function reportV(pre) {
+  const bs = db.buses.filter(b => b.status === 'approved');
+  const tabs = `<div class="seg"><button data-tab="time" class="${tab === 'time' ? 'on' : ''}">Report a time</button><button data-tab="bus" class="${tab === 'bus' ? 'on' : ''}">Suggest a bus</button></div>`;
+  if (tab === 'time') {
+    if (!bs.length) return tabs + '<p class="mut">No buses to report on yet.</p>';
+    return tabs + `<form id="ft" class="card">
+      <label>Bus<select name="bus">${bs.map(b => `<option value="${b.id}" ${b.id === pre ? 'selected' : ''}>${esc(b.name)} (${esc(b.route)})</option>`).join('')}</select></label>
+      <label>Time it passed<div class="row"><input type="time" name="time" value="${nowHM()}" required><button type="button" data-now>Now</button></div></label>
+      <button class="pri">Send time</button></form>`;
+  }
+  return tabs + `<form id="fb" class="card">
+    <label>Bus name or number<input name="name" required maxlength="40" placeholder="e.g. Mananthavady fast"></label>
+    <label>Route or destination<input name="route" required maxlength="60"></label>
+    <label>Direction<select name="dir">${DIRS.map(d => `<option>${d}</option>`).join('')}</select></label>
+    <button class="pri">Send bus</button></form>`;
+}
+
+function adminV() {
+  if (!admin) return `<form id="fl" class="card"><label>Admin password<input type="password" name="pw" required></label><button class="pri">Log in</button><p class="mut">Mock password while testing: admin</p></form>`;
+  const pb = db.buses.filter(b => b.status === 'pending'), pr = db.reports.filter(r => r.status === 'pending');
+  const live = db.buses.filter(b => b.status === 'approved');
+  const bn = id => esc((db.buses.find(b => b.id === id) || {}).name || 'Removed bus');
+  const acts = (k, id) => `<div class="acts"><button class="pri" data-act="approve" data-k="${k}" data-id="${id}">Approve</button><button class="bad" data-act="remove" data-k="${k}" data-id="${id}">Reject</button></div>`;
+  const list = (arr, fn) => arr.length ? `<div class="card">${arr.map(fn).join('')}</div>` : '<p class="mut">Nothing waiting.</p>';
+  return `
+    <h2>Suggested buses (${pb.length})</h2>
+    ${list(pb, b => `<div class="item"><div><b>${esc(b.name)}</b><br><span class="mut">${esc(b.route)}, ${esc(b.dir)}</span></div>${acts('buses', b.id)}</div>`)}
+    <h2>Reported times (${pr.length})</h2>
+    ${list(pr, r => `<div class="item"><div><b>${bn(r.busId)}</b> at ${fmt(mins(r.time))}<br><span class="mut">${esc(r.date)}, device ${esc(r.dev.slice(0, 4))}</span></div>${acts('reports', r.id)}</div>`)}
+    <h2>Add a bus</h2>
+    <form id="fa" class="card">
+      <label>Bus name or number<input name="name" required maxlength="40"></label>
+      <label>Route or destination<input name="route" required maxlength="60"></label>
+      <label>Direction<select name="dir">${DIRS.map(d => `<option>${d}</option>`).join('')}</select></label>
+      <button class="pri">Add bus</button></form>
+    <h2>Live buses (${live.length})</h2>
+    ${list(live, b => `<div class="item"><div><b>${esc(b.name)}</b><br><span class="mut">${esc(b.route)}</span></div><div class="acts"><button class="bad" data-act="remove" data-k="buses" data-id="${b.id}">Remove</button></div></div>`)}
+    <p><button data-act="logout">Log out</button></p>`;
+}
+
+/* ---------- Router ---------- */
+function render() {
+  const [v, arg] = location.hash.replace(/^#\/?/, '').split('/');
+  const view = ['report', 'admin'].includes(v) ? v : 'home';
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.v === view));
+  const f = flash; flash = '';
+  $('#app').innerHTML = (f ? `<div class="flash" role="status">${esc(f)}</div>` : '') + ({ home: homeV, report: () => reportV(arg), admin: adminV })[view]();
+  bind();
+}
+
+function bind() {
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); });
+  const now = $('[data-now]'); if (now) now.onclick = () => { $('[name=time]').value = nowHM(); };
+  const on = (id, fn) => { const f = $(id); if (f) f.onsubmit = e => { e.preventDefault(); fn(new FormData(f)); }; };
+  on('#ft', f => { flash = api.addReport({ busId: f.get('bus'), time: f.get('time') }); render(); });
+  on('#fb', f => {
+    const name = f.get('name').trim();
+    if (db.buses.some(b => norm(b.name) === norm(name))) { flash = 'A bus with that name already exists. Check the Buses tab.'; return render(); }
+    api.addBus({ name, route: f.get('route').trim(), dir: f.get('dir') });
+    flash = 'Sent for approval. It shows up once the admin approves it.'; render();
+  });
+  on('#fa', f => { api.addBus({ name: f.get('name').trim(), route: f.get('route').trim(), dir: f.get('dir') }); flash = 'Bus added.'; render(); });
+  on('#fl', f => { if (!api.login(f.get('pw'))) flash = 'Wrong password.'; render(); });
+  document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
+    const { act, k, id } = b.dataset;
+    if (act === 'approve') api.approve(k, id);
+    if (act === 'remove') api.remove(k, id);
+    if (act === 'logout') api.logout();
+    render();
+  });
+}
+
+addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>

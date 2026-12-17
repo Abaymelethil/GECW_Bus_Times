@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>College bus times</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eceff1;--card:#fff;--ink:#15191c;--mut:#5d676e;--line:#d5dade;--acc:#1f7a5a;--accink:#fff;--bad:#b3322a;--board:#101215;--led:#ffb000;--ledmut:#a0720a}
+@media(prefers-color-scheme:dark){:root{--bg:#121416;--card:#1b1e21;--ink:#e9ecee;--mut:#97a1a8;--line:#2d3236;--acc:#4cc39a;--accink:#08130f;--bad:#f08a80;--board:#0a0b0c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+header{background:var(--board);color:var(--led);padding:14px 16px 0}
+header h1{margin:0 auto;max-width:640px;font:400 22px/1.2 "DotGothic16",monospace;letter-spacing:.04em}
+nav{max-width:640px;margin:10px auto 0;display:flex;gap:4px}
+nav a{color:var(--ledmut);text-decoration:none;padding:8px 14px;border-radius:8px 8px 0 0;font-weight:700}
+nav a.on{background:var(--bg);color:var(--ink)}
+main{max-width:640px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 14px;overflow:hidden}
+.card>.pad,form.card{padding:14px}
+.board{background:var(--board);color:var(--led);padding:10px 14px;font-family:"DotGothic16",monospace}
+.board b{font-weight:400;font-size:20px;display:block}
+.board span{color:var(--ledmut);font-size:14px}
+.pad h4{margin:10px 0 6px;font-size:14px;color:var(--mut);font-weight:700}
+.pad h4:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 9px;font-variant-numeric:tabular-nums}
+.chip i{color:var(--mut);font-style:normal;font-size:13px}
+.mut{color:var(--mut)}
+label{display:block;margin:0 0 12px;font-weight:700}
+input,select{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.row{display:flex;gap:8px}.row input{margin-top:4px}
+button{font:inherit;font-weight:700;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;margin-top:4px}
+button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+button.bad{color:var(--bad)}
+a.btn{display:inline-block;margin-top:10px;padding:9px 14px;border-radius:8px;background:var(--acc);color:var(--accink);text-decoration:none;font-weight:700}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.seg{display:flex;gap:6px;margin-bottom:14px}.seg button{flex:1;margin:0}.seg .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}.item div{min-width:0}.item .acts{display:flex;gap:6px;flex:none}.item button{margin:0}
+.flash{background:var(--card);border:1px solid var(--acc);border-radius:8px;padding:10px 14px;margin-bottom:14px}
+.slots{list-style:none;margin:0 0 14px;padding:0}
+.slot{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line);border-left:4px solid transparent}
+.slot:first-child{border-top:0}
+.slot .when{font:400 18px/1.2 "DotGothic16",monospace;background:var(--board);color:var(--led);padding:6px 8px;border-radius:6px;min-width:82px;text-align:center;flex:none}
+.slot .what{flex:1;min-width:0;display:flex;flex-direction:column}
+.slot .what span{font-size:14px}
+.slot a{color:var(--acc);font-weight:700;flex:none}
+.slot.past{opacity:.45}
+.slot.next{border-left-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+#nowline{display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--bad);font-size:13px;font-weight:700;border-top:2px solid var(--bad);height:22px}
+#nowline span{background:var(--card);margin-top:-2px;padding:0 6px;transform:translateY(-12px)}
+summary{padding:12px 14px;cursor:pointer;font-weight:700}
+details .item a{color:var(--acc);font-weight:700}
+#tl input{margin-bottom:6px}
+.chips button.chip{margin:0;font-weight:400;padding:2px 9px;cursor:pointer}
+h2{font-size:17px;margin:22px 0 8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>College bus times</h1>
+  <nav>
+    <a href="#/" data-v="home">Buses</a>
+    <a href="#/add" data-v="add">Add</a>
+    <a href="#/admin" data-v="admin">Admin</a>
+  </nav>
+</header>
+<main id="app"></main>
+
+<script>
+/* ---------- Data layer ----------
+   localStorage mock so the UI works offline. To go live, replace the `api` object
+   with Supabase calls (same method names); admin must become real auth + row-level security. */
+const KEY = 'busapp.v2';
+let db = { buses: [], times: [] };
+try { db = JSON.parse(localStorage.getItem(KEY)) || db; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
+const uid = () => Math.random().toString(36).slice(2, 10);
+const dev = (() => {
+  try { let d = localStorage.getItem('busapp.dev'); if (!d) { d = uid() + uid(); localStorage.setItem('busapp.dev', d); } return d; }
+  catch (e) { return 'anon'; }
+})();
+let admin = false;
+try { admin = sessionStorage.getItem('busapp.admin') === '1'; } catch (e) {}
+
+const TRUST_AFTER = 3;  // approved times before a device's added times auto-publish
+const MAX_PENDING = 10; // pending times allowed per device
+
+const api = {
+  trusted: d => db.times.filter(x => x.dev === d && x.status === 'approved').length >= TRUST_AFTER,
+  addBus(b, times) {
+    const id = uid(), st = admin ? 'approved' : 'pending';
+    db.buses.push({ id, ...b, dev, status: st });
+    times.forEach(t => db.times.push({ id: uid(), busId: id, time: t, dev, status: st }));
+    save();
+  },
+  addTimes(busId, times) {
+    if (!admin && db.times.filter(x => x.dev === dev && x.status === 'pending').length + times.length > MAX_PENDING)
+      return 'Too many of your times are waiting for approval. Try again later.';
+    const have = db.times.filter(x => x.busId === busId).map(x => mins(x.time));
+    const fresh = times.filter(t => !have.some(h => Math.abs(h - mins(t)) <= 2));
+    if (!fresh.length) return 'That time is already listed or waiting for approval.';
+    const auto = admin || api.trusted(dev);
+    fresh.forEach(t => db.times.push({ id: uid(), busId, time: t, dev, status: auto ? 'approved' : 'pending' }));
+    save();
+    return auto ? 'Published.' : 'Sent for approval. It shows up once the admin approves it.';
+  },
+  approve(kind, id) {
+    const x = db[kind].find(x => x.id === id); if (!x) return;
+    x.status = 'approved';
+    if (kind === 'buses') db.times.forEach(t => { if (t.busId === id) t.status = 'approved'; });
+    save();
+  },
+  remove(kind, id) {
+    db[kind] = db[kind].filter(x => x.id !== id);
+    if (kind === 'buses') db.times = db.times.filter(t => t.busId !== id);
+    save();
+  },
+  login(pw) {
+    if (pw !== 'admin') return false; // mock password
+    admin = true; try { sessionStorage.setItem('busapp.admin', '1'); } catch (e) {}
+    return true;
+  },
+  logout() { admin = false; try { sessionStorage.removeItem('busapp.admin'); } catch (e) {} }
+};
+
+/* ---------- Helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const mins = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const fmt = m => { const h = Math.floor(m / 60) % 24; return ((h + 11) % 12 + 1) + ':' + pad(m % 60) + ' ' + (h < 12 ? 'AM' : 'PM'); };
+const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+const DIRS = ['Kannur road', 'Manathavady road'];
+let flash = '', tab = 'time', lastNext = '', lastTouch = 0;
+const timesOf = (id, st) => db.times.filter(x => x.busId === id && (!st || x.status === st)).sort((a, b) => mins(a.time) - mins(b.time));
+const timeInputs = () => `<label>Times it passes the college<div id="tl"><input type="time" name="t" required aria-label="Time"></div><button type="button" data-more>Add another time</button></label>`;
+
+/* ---------- Views ---------- */
+function homeV() {
+  const live = db.buses.filter(b => b.status === 'approved');
+  const slots = [], waiting = [];
+  live.forEach(b => {
+    const ts = timesOf(b.id, 'approved');
+    if (!ts.length) waiting.push(b);
+    ts.forEach(x => slots.push({ b, t: mins(x.time) }));
+  });
+  slots.sort((x, y) => x.t - y.t);
+  if (!live.length) return '<p class="mut">No buses yet. The admin adds the first ones; after that anyone can add more times or suggest buses from the Add tab.</p>';
+  const rows = slots.map(({ b, t }) => `<li class="slot" data-m="${t}" data-id="${b.id}-${t}">
+      <div class="when">${fmt(t)}</div>
+      <div class="what"><b>${esc(b.name)}</b><span class="mut">${esc(b.dir)}, ${esc(b.route)}</span></div></li>`).join('');
+  const wait = waiting.length ? `<details class="card"><summary>No times yet (${waiting.length})</summary>${waiting.map(b =>
+    `<div class="item"><div><b>${esc(b.name)}</b><br><span class="mut">${esc(b.dir)}</span></div></div>`).join('')}</details>` : '';
+  const list = slots.length
+    ? `<ol id="slots" class="card slots">${rows}<li id="nowline" aria-label="Current time"><span></span></li></ol>`
+    : '<p class="mut">No times listed yet. Open the Add tab to add one.</p>';
+  return list + wait;
+}
+
+function addV() {
+  const bs = db.buses.filter(b => b.status === 'approved');
+  const tabs = `<div class="seg"><button data-tab="time" class="${tab === 'time' ? 'on' : ''}">Add a time</button><button data-tab="bus" class="${tab === 'bus' ? 'on' : ''}">Suggest a bus</button></div>`;
+  if (tab === 'time') {
+    if (!bs.length) return tabs + '<p class="mut">No buses to add times to yet.</p>';
+    return tabs + `<form id="ft" class="card">
+      <label>Bus<select name="bus">${bs.map(b => `<option value="${b.id}">${esc(b.name)} (${esc(b.dir)})</option>`).join('')}</select></label>
+      ${timeInputs()}
+      <button class="pri">Send times</button></form>`;
+  }
+  return tabs + `<form id="fb" class="card">
+    <label>Bus name or number<input name="name" required maxlength="40" placeholder="e.g. Kalpetta fast"></label>
+    <label>Route or destination<input name="route" required maxlength="60"></label>
+    <label>Road<select name="dir">${DIRS.map(d => `<option>${d}</option>`).join('')}</select></label>
+    ${timeInputs()}
+    <button class="pri">Send bus</button></form>`;
+}
+
+function adminV() {
+  if (!admin) return `<form id="fl" class="card"><label>Admin password<input type="password" name="pw" required></label><button class="pri">Log in</button><p class="mut">Mock password while testing: admin</p></form>`;
+  const pb = db.buses.filter(b => b.status === 'pending'), pt = db.times.filter(x => x.status === 'pending' && (db.buses.find(b => b.id === x.busId) || {}).status === 'approved');
+  const live = db.buses.filter(b => b.status === 'approved');
+  const bn = id => esc((db.buses.find(b => b.id === id) || {}).name || 'Removed bus');
+  const acts = (k, id) => `<div class="acts"><button class="pri" data-act="approve" data-k="${k}" data-id="${id}">Approve</button><button class="bad" data-act="remove" data-k="${k}" data-id="${id}">Reject</button></div>`;
+  const list = (arr, fn) => arr.length ? `<div class="card">${arr.map(fn).join('')}</div>` : '<p class="mut">Nothing waiting.</p>';
+  return `
+    <h2>Suggested buses (${pb.length})</h2>
+    ${list(pb, b => `<div class="item"><div><b>${esc(b.name)}</b><br><span class="mut">${esc(b.dir)}, ${esc(b.route)}<br>${timesOf(b.id).map(x => fmt(mins(x.time))).join(', ')}</span></div>${acts('buses', b.id)}</div>`)}
+    <h2>Suggested times (${pt.length})</h2>
+    ${list(pt, x => `<div class="item"><div><b>${bn(x.busId)}</b> at ${fmt(mins(x.time))}<br><span class="mut">device ${esc(x.dev.slice(0, 4))}</span></div>${acts('times', x.id)}</div>`)}
+    <h2>Add a bus</h2>
+    <form id="fa" class="card">
+      <label>Bus name or number<input name="name" required maxlength="40"></label>
+      <label>Route or destination<input name="route" required maxlength="60"></label>
+      <label>Road<select name="dir">${DIRS.map(d => `<option>${d}</option>`).join('')}</select></label>
+      ${timeInputs()}
+      <button class="pri">Add bus</button></form>
+    <h2>Live buses (${live.length})</h2>
+    ${list(live, b => `<div class="item"><div><b>${esc(b.name)}</b><br><span class="mut">${esc(b.dir)}, ${esc(b.route)}</span>
+      <div class="chips">${timesOf(b.id, 'approved').map(x => `<button class="chip" data-act="remove" data-k="times" data-id="${x.id}" title="Remove this time">${fmt(mins(x.time))} &times;</button>`).join('')}</div></div>
+      <div class="acts"><button class="bad" data-act="remove" data-k="buses" data-id="${b.id}">Remove bus</button></div></div>`)}
+    <p><button data-act="logout">Log out</button></p>`;
+}
+
+/* ---------- Router ---------- */
+function render() {
+  const v = location.hash.replace(/^#\/?/, '').split('/')[0];
+  const view = ['add', 'admin'].includes(v) ? v : 'home';
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.v === view));
+  const f = flash; flash = '';
+  $('#app').innerHTML = (f ? `<div class="flash" role="status">${esc(f)}</div>` : '') + ({ home: homeV, add: addV, admin: adminV })[view]();
+  bind();
+  lastNext = '';
+  if (view === 'home') tick(true);
+}
+
+function bind() {
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); });
+  const more = $('[data-more]');
+  if (more) more.onclick = () => { const i = document.createElement('input'); i.type = 'time'; i.name = 't'; i.setAttribute('aria-label', 'Time'); $('#tl').appendChild(i); i.focus(); };
+  const on = (id, fn) => { const f = $(id); if (f) f.onsubmit = e => { e.preventDefault(); fn(new FormData(f)); }; };
+  const times = f => [...new Set(f.getAll('t').filter(Boolean))].sort();
+  const sendBus = f => {
+    const name = f.get('name').trim();
+    if (db.buses.some(b => norm(b.name) === norm(name))) { flash = 'A bus with that name already exists. Add times to it from the "Add a time" tab.'; return render(); }
+    api.addBus({ name, route: f.get('route').trim(), dir: f.get('dir') }, times(f));
+    flash = admin ? 'Bus added.' : 'Sent for approval. It shows up once the admin approves it.'; render();
+  };
+  on('#ft', f => { flash = api.addTimes(f.get('bus'), times(f)); render(); });
+  on('#fb', sendBus);
+  on('#fa', sendBus);
+  on('#fl', f => { if (!api.login(f.get('pw'))) flash = 'Wrong password.'; render(); });
+  document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
+    const { act, k, id } = b.dataset;
+    if (act === 'approve') api.approve(k, id);
+    if (act === 'remove') api.remove(k, id);
+    if (act === 'logout') api.logout();
+    render();
+  });
+}
+
+// Marks past/next rows, moves the "now" line, and scrolls to the next bus when it changes.
+function tick(initial) {
+  const list = $('#slots'); if (!list) return;
+  const d = new Date(), now = d.getHours() * 60 + d.getMinutes();
+  let next = null;
+  list.querySelectorAll('.slot').forEach(r => {
+    const past = +r.dataset.m < now;
+    r.classList.toggle('past', past); r.classList.remove('next');
+    if (!past && !next) next = r;
+  });
+  const line = $('#nowline'); line.firstElementChild.textContent = 'Now, ' + fmt(now);
+  if (next) { next.classList.add('next'); list.insertBefore(line, next); } else list.appendChild(line);
+  const key = next ? next.dataset.id : 'end';
+  if (initial || key !== lastNext) {
+    lastNext = key;
+    if (initial || Date.now() - lastTouch > 30000) (next || line).scrollIntoView({ block: 'center', behavior: initial ? 'auto' : 'smooth' });
+  }
+}
+['wheel', 'touchmove', 'keydown'].forEach(ev => addEventListener(ev, () => { lastTouch = Date.now(); }, { passive: true }));
+setInterval(() => tick(false), 15000);
+addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>
